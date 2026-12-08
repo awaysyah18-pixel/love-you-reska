@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untuk Reska</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c1033;--bg2:#44206b;--pink:#ff7a9c;--rose:#ffd3df;--gold:#ffd98a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg));display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+.scene{display:none;width:min(430px,100%);text-align:center;position:relative;z-index:2;animation:in .6s ease both}
+.scene.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h1{font-family:Caveat,cursive;font-size:2.5rem;line-height:1.1;margin:6px 0 8px}
+p.t{font-size:1.08rem;line-height:1.6;color:var(--rose);min-height:5.2em;margin-bottom:16px}
+button{font:700 1.05rem Nunito,sans-serif;border:0;border-radius:999px;padding:13px 28px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.main{background:var(--pink);color:#2a0f1f}
+.ghost{background:transparent;color:var(--rose);border:2px solid var(--rose)}
+.hide{display:none!important}
+
+/* amplop */
+.env{width:260px;height:170px;margin:0 auto 26px;position:relative;cursor:pointer;animation:float 3s ease-in-out infinite}
+.env .body{position:absolute;inset:0;background:#f7c5d3;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.env .body:before{content:"";position:absolute;inset:0;background:#ffb1c6;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:10px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:92px;background:#ff8fae;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:3;border-radius:10px 10px 0 0}
+.env .seal{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:34px;z-index:4;transition:opacity .4s}
+.env.open{animation:none}.env.open .flap{transform:rotateX(180deg);z-index:0}.env.open .seal{opacity:0}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+/* polaroid */
+.pol{width:230px;background:#fff;padding:12px 12px 40px;margin:0 auto 18px;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-3deg);transition:transform .4s;position:relative}
+.pol:nth-child(odd){transform:rotate(2deg)}
+.pol .ph{width:100%;aspect-ratio:1;background:#f3e3ea;display:flex;align-items:center;justify-content:center;font-size:76px;overflow:hidden}
+.pol img{width:100%;height:100%;object-fit:cover;display:block}
+.pol .cap{position:absolute;left:0;right:0;bottom:8px;font-family:Caveat,cursive;font-size:1.5rem;color:#5a2a44}
+.pol.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.85) rotate(-8deg)}60%{transform:scale(1.06) rotate(3deg)}100%{transform:rotate(-3deg)}}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--pink)}
+
+.btns{display:flex;gap:14px;justify-content:center;align-items:center;min-height:70px}
+#noBtn.run{position:fixed;z-index:20;transition:left .25s,top .25s}
+#sound{position:fixed;top:14px;right:14px;z-index:10;padding:8px 12px;background:rgba(255,255,255,.12);color:#fff;font-size:1.1rem}
+.count{font-family:Caveat,cursive;font-size:1.7rem;color:var(--gold);margin-bottom:14px}
+.opts{display:grid;gap:10px;margin-bottom:14px}
+.opt{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.2);text-align:left;padding:13px 18px}
+.opt.ok{background:#3ecf8e;color:#10261c;border-color:#3ecf8e}
+.opt.bad{animation:shake .4s;border-color:#ff6b6b}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:12px}
+.bar b{display:block;height:100%;width:0;background:var(--pink);transition:width .25s}
+.arena{position:relative;height:320px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);overflow:hidden;margin-bottom:14px;touch-action:manipulation}
+.fh{position:absolute;font-size:36px;background:none;padding:0;line-height:1;transition:top 3.2s linear}
+.fh.pop{transition:transform .25s,opacity .25s;transform:scale(1.8);opacity:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+<button id="sound" class="hide" aria-label="Suara">🔊</button>
+
+<section class="scene on" id="s-env">
+  <div class="env" id="env"><div class="body"></div><div class="flap"></div><div class="seal">💗</div></div>
+  <h1 id="envTitle"></h1>
+  <p class="t" style="min-height:2em">Ketuk amplopnya, ada surat buat kamu.</p>
+</section>
+
+<section class="scene" id="s-story">
+  <div class="pol" id="storyPol"><div class="ph" id="storyPh"></div><div class="cap" id="storyCap"></div></div>
+  <div class="dots" id="dots"></div>
+  <p class="t" id="storyText"></p>
+  <button class="main" id="nextBtn">Lanjut</button>
+</section>
+
+<section class="scene" id="s-quiz">
+  <h1 id="qTitle"></h1>
+  <p class="t" id="qText" style="min-height:3.4em"></p>
+  <div class="opts" id="qOpts"></div>
+  <div class="dots" id="qDots"></div>
+</section>
+
+<section class="scene" id="s-game">
+  <h1>Tangkap hatinya!</h1>
+  <p class="t" id="gText" style="min-height:3em"></p>
+  <div class="bar"><b id="gBar"></b></div>
+  <div class="arena" id="arena"></div>
+  <button class="main hide" id="gGo">Lanjut</button>
+</section>
+
+<section class="scene" id="s-ask">
+  <div class="pol" id="askPol"><div class="ph" id="askPh"></div><div class="cap" id="askCap"></div></div>
+  <h1 id="askTitle"></h1>
+  <p class="t" id="askText"></p>
+  <div class="btns" id="askBtns">
+    <button class="main" id="yesBtn">Mau 💗</button>
+    <button class="ghost" id="noBtn">Gak</button>
+  </div>
+</section>
+
+<section class="scene" id="s-yes">
+  <div class="pol" id="yesPol"><div class="ph" id="yesPh"></div><div class="cap" id="yesCap"></div></div>
+  <h1 id="yesTitle"></h1>
+  <div class="count" id="count"></div>
+  <p class="t" id="yesText" style="min-height:8em"></p>
+  <button class="ghost" id="replay">Ulangi dari awal</button>
+</section>
+
+<script>
+/* ================= UBAH BAGIAN INI ================= */
+const CONFIG = {
+  nama: "Reska",
+  julukan: "cantik",
+  pengirim: "Namamu",
+  tanggalJadian: null,   // isi misal "2026-12-25"; kosongkan = pakai tanggal dia menjawab
+
+  cerita: [   // slide kenangan: foto + keterangan polaroid + kalimat
+    { foto:"foto/awal.jpg",  cap:"Pertama kali",   emoji:"📸", teks:"Awalnya aku cuma kenal kamu. Lama-lama, kamu jadi orang pertama yang pengen aku kabari soal apa pun." },
+    { foto:"foto/cerita2.jpg", cap:"Hari yang seru", emoji:"🌤️", teks:"Di dekat kamu, hari yang biasa aja jadi terasa lebih ringan dan lebih lucu." },
+    { foto:"foto/cerita3.jpg", cap:"Senyum itu",     emoji:"😊", teks:"Senyummu yang paling aku suka. Diam-diam aku sering nyari alasan biar bisa lihat itu." }
+  ],
+  quiz: [   // GANTI dengan fakta tentang kalian berdua. benar = nomor opsi (mulai dari 0)
+    { q:"Minuman favoritku apa hayo?", opsi:["Es teh","Kopi susu","Boba"], benar:1, ok:"Bener! Kamu perhatian banget 💗", salah:"Hampir! Coba lagi 😆" },
+    { q:"Kita pertama kali ketemu di mana?", opsi:["Sekolah","Kampus","Lewat chat"], benar:1, ok:"Kamu inget! 🥹", salah:"Hmm, bukan itu deh 🤔" },
+    { q:"Siapa yang paling sering kangen duluan?", opsi:["Kamu","Aku","Dua-duanya"], benar:2, ok:"Jawaban paling aman dan paling bener 😌", salah:"Pikir lagi, ini jebakan 😜" }
+  ],
+  game: { target: 10, interval: 650 },
+
+  pertanyaan: "Mau jadi pacarku?",
+  teksTanya: "Kamu lulus semua tantangan. Sekarang pertanyaan yang paling penting. Jawab jujur ya.",
+  fotoTanya: { foto:"foto/awal.jpg", cap:"Jawab ya…", emoji:"🥹" },
+
+  no: [   // tiap kali dia coba pilih Gak: foto + kalimat
+    { foto:"foto/no1.jpg", cap:"Yakin?",       emoji:"🥺", teks:"Eh, tombolnya kabur. Coba pikir lagi deh…" },
+    { foto:"foto/no2.jpg", cap:"Please…",      emoji:"😢", teks:"Aku udah nyiapin ini dari lama lho." },
+    { foto:"foto/no3.jpg", cap:"Sekali lagi",  emoji:"🥹", teks:"Tombol Mau-nya makin gede tuh. Kasihan kalau gak dipencet." },
+    { foto:"foto/no4.jpg", cap:"Hmm…",         emoji:"😭", teks:"Oke, aku coba hilangin tombol Gak-nya ya 😌" }
+  ],
+  maxNo: 4,
+
+  yes: { foto:"foto/yes.jpg", cap:"Resmi 💗", emoji:"🥰",
+    judul:"Dia bilang YA! 🎉",
+    surat:"Makasih udah milih aku, Reska. Aku gak janji jadi yang sempurna, tapi aku janji selalu ada, selalu jujur, dan selalu berusaha bikin kamu senyum. Mulai hari ini, kita jalan bareng ya. — Namamu"
+  },
+
+  lagu: { awal:"musik/awal.mp3", cerita:"musik/awal.mp3", no:"musik/no.mp3", yes:"musik/yes.mp3" }
+};
+/* =================================================== */
+
+const $ = id => document.getElementById(id);
+const scenes = ["s-env","s-story","s-quiz","s-game","s-ask","s-yes"];
+const show = id => scenes.forEach(s => $(s).classList.toggle("on", s === id));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rnd = (a,b) => a + Math.random()*(b-a);
+const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- foto ---------- */
+function setPhoto(ph, cap, data){
+  cap.textContent = data.cap || "";
+  ph.innerHTML = "<span>" + data.emoji + "</span>";
+  const img = new Image();
+  img.onload = () => { ph.innerHTML = ""; ph.appendChild(img); };
+  img.src = data.foto;
+  const pol = ph.parentElement; pol.classList.remove("pop"); void pol.offsetWidth; pol.classList.add("pop");
+}
+
+/* ---------- ketik ---------- */
+let typeId = 0;
+async function type(el, str, speed = 28){
+  const id = ++typeId; el.textContent = "";
+  if(reduced){ el.textContent = str; return; }
+  for(const ch of str){ if(id !== typeId) return; el.textContent += ch; await wait(speed); }
+}
+
+/* ---------- musik (crossfade) ---------- */
+let cur = null, muted = false;
+function play(key){
+  const src = CONFIG.lagu[key];
+  if(cur && cur.dataset.src === src) return;
+  const old = cur, a = new Audio(src);
+  a.dataset.src = src; a.loop = true; a.volume = 0; a.muted = muted;
+  a.play().catch(() => {});
+  cur = a;
+  let v = 0;
+  const t = setInterval(() => {
+    v = Math.min(1, v + 0.1); a.volume = v * 0.9;
+    if(old) old.volume = Math.max(0, old.volume - 0.1);
+    if(v >= 1){ clearInterval(t); if(old) old.pause(); }
+  }, 80);
+}
+$("sound").onclick = () => {
+  muted = !muted; if(cur) cur.muted = muted;
+  $("sound").textContent = muted ? "🔇" : "🔊";
+};
+
+/* ---------- efek ---------- */
+const bg = $("bg"), bx = bg.getContext("2d"), fx = $("fx"), fc = fx.getContext("2d");
+function fit(){ [bg,fx].forEach(c => { c.width = innerWidth; c.height = innerHeight; }); }
+fit(); addEventListener("resize", fit);
+const floaters = Array.from({length: reduced ? 0 : 22}, () => ({x:rnd(0,innerWidth), y:rnd(0,innerHeight), s:rnd(10,26), v:rnd(.2,.7), a:rnd(.08,.25)}));
+let parts = [];
+function burst(n = 120, emoji = ["💗","💖","✨","🌸","💕"]){
+  for(let i = 0; i < n; i++) parts.push({x:innerWidth/2, y:innerHeight*.45, vx:rnd(-6,6), vy:rnd(-11,-2), g:.18, r:rnd(14,30), e:emoji[i % emoji.length], life:rnd(110,200)});
+}
+function loop(){
+  bx.clearRect(0,0,bg.width,bg.height);
+  floaters.forEach(f => { f.y -= f.v; if(f.y < -30){ f.y = innerHeight + 30; f.x = rnd(0,innerWidth); }
+    bx.globalAlpha = f.a; bx.font = f.s + "px serif"; bx.fillText("💗", f.x, f.y); });
+  fc.clearRect(0,0,fx.width,fx.height);
+  parts = parts.filter(p => p.life-- > 0);
+  parts.forEach(p => { p.vy += p.g; p.x += p.vx; p.y += p.vy; fc.globalAlpha = Math.min(1, p.life/40);
+    fc.font = p.r + "px serif"; fc.fillText(p.e, p.x, p.y); });
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ---------- alur ---------- */
+$("envTitle").textContent = "Untuk " + CONFIG.nama + " " + CONFIG.julukan;
+
+$("env").onclick = async () => {
+  $("env").classList.add("open");
+  $("sound").classList.remove("hide");
+  play("awal"); burst(30);
+  await wait(900); startStory();
+};
+
+let idx = 0;
+function startStory(){ idx = 0; show("s-story"); renderStory(); }
+function renderStory(){
+  const s = CONFIG.cerita[idx];
+  setPhoto($("storyPh"), $("storyCap"), s);
+  $("dots").innerHTML = CONFIG.cerita.map((_, i) => "<i class='" + (i <= idx ? "on" : "") + "'></i>").join("");
+  type($("storyText"), s.teks);
+  $("nextBtn").textContent = idx === CONFIG.cerita.length - 1 ? "Satu tantangan dulu ya" : "Lanjut";
+}
+$("nextBtn").onclick = () => { if(idx < CONFIG.cerita.length - 1){ idx++; renderStory(); } else startQuiz(); };
+
+/* ---------- kuis ---------- */
+let qi = 0;
+function startQuiz(){ qi = 0; show("s-quiz"); renderQ(); }
+function renderQ(){
+  const q = CONFIG.quiz[qi];
+  $("qTitle").textContent = "Tebak dulu ya 🤭";
+  type($("qText"), q.q, 20);
+  $("qDots").innerHTML = CONFIG.quiz.map((_, i) => "<i class='" + (i <= qi ? "on" : "") + "'></i>").join("");
+  $("qOpts").innerHTML = "";
+  q.opsi.forEach((o, i) => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+    b.onclick = async () => {
+      if(i === q.benar){
+        b.classList.add("ok"); burst(25); $("qText").textContent = q.ok; typeId++;
+        await wait(1200); qi++; qi < CONFIG.quiz.length ? renderQ() : startGame();
+      } else {
+        b.classList.add("bad"); typeId++; $("qText").textContent = q.salah;
+        navigator.vibrate && navigator.vibrate(80);
+        setTimeout(() => b.classList.remove("bad"), 450);
+      }
+    };
+    $("qOpts").appendChild(b);
+  });
+}
+
+/* ---------- game tangkap hati ---------- */
+let score = 0, gTimer = null;
+function startGame(){
+  show("s-game"); score = 0; $("gBar").style.width = "0"; $("gGo").classList.add("hide");
+  $("arena").innerHTML = "";
+  $("gText").textContent = "Tap " + CONFIG.game.target + " hati 💗 sebelum jatuh. Hati patah 💔 jangan disentuh!";
+  clearInterval(gTimer); gTimer = setInterval(spawn, CONFIG.game.interval);
+}
+function spawn(){
+  const a = $("arena"), bad = Math.random() < .22, h = document.createElement("button");
+  h.className = "fh"; h.textContent = bad ? "💔" : "💗";
+  h.style.left = rnd(6, a.clientWidth - 46) + "px"; h.style.top = "-44px"; a.appendChild(h);
+  requestAnimationFrame(() => requestAnimationFrame(() => h.style.top = a.clientHeight + "px"));
+  h.onpointerdown = () => {
+    if(h.dataset.d) return; h.dataset.d = 1;
+    score = Math.max(0, score + (bad ? -1 : 1));
+    if(bad && navigator.vibrate) navigator.vibrate(60);
+    h.classList.add("pop"); setTimeout(() => h.remove(), 260);
+    $("gBar").style.width = Math.min(100, score / CONFIG.game.target * 100) + "%";
+    if(score >= CONFIG.game.target){
+      clearInterval(gTimer); $("arena").innerHTML = "";
+      $("gText").textContent = "Berhasil! Kamu jago banget 💗"; burst(60); $("gGo").classList.remove("hide");
+    }
+  };
+  setTimeout(() => h.remove(), 3500);
+}
+$("gGo").onclick = startAsk;
+
+/* ---------- pertanyaan ---------- */
+let noCount = 0, lastDodge = 0;
+const noBtn = $("noBtn"), yesBtn = $("yesBtn");
+function startAsk(){
+  noCount = 0; noBtn.classList.remove("run","hide"); noBtn.removeAttribute("style");
+  yesBtn.removeAttribute("style"); $("askBtns").classList.remove("hide");
+  show("s-ask"); setPhoto($("askPh"), $("askCap"), CONFIG.fotoTanya);
+  $("askTitle").textContent = CONFIG.pertanyaan; type($("askText"), CONFIG.teksTanya);
+}
+function dodge(){
+  if(Date.now() - lastDodge < 350) return; lastDodge = Date.now();
+  const d = CONFIG.no[Math.min(noCount, CONFIG.no.length - 1)];
+  noCount++; navigator.vibrate && navigator.vibrate(40);
+  setPhoto($("askPh"), $("askCap"), d); $("askTitle").textContent = "Hmm…"; type($("askText"), d.teks, 20); play("no");
+  yesBtn.style.fontSize = (1.05 + noCount * .28) + "rem";
+  yesBtn.style.padding = (13 + noCount * 3) + "px " + (28 + noCount * 7) + "px";
+  if(noCount >= CONFIG.maxNo){ noBtn.classList.add("hide"); return; }
+  noBtn.classList.add("run");
+  const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  noBtn.style.left = rnd(10, innerWidth - w - 10) + "px";
+  noBtn.style.top = rnd(10, innerHeight - h - 10) + "px";
+}
+noBtn.addEventListener("pointerenter", dodge);
+noBtn.addEventListener("click", dodge);
+
+yesBtn.onclick = async () => {
+  const y = CONFIG.yes;
+  show("s-yes"); play("yes"); burst(160);
+  setPhoto($("yesPh"), $("yesCap"), y); $("yesTitle").textContent = y.judul;
+  const start = CONFIG.tanggalJadian ? new Date(CONFIG.tanggalJadian) : new Date();
+  const days = Math.max(0, Math.floor((Date.now() - start) / 864e5));
+  $("count").textContent = days === 0 ? "Hari pertama kita 💗" : "Sudah " + days + " hari bersama 💗";
+  setInterval(() => burst(14), 2500);
+  type($("yesText"), y.surat.replace("Namamu", CONFIG.pengirim), 32);
+};
+document.addEventListener("pointerdown", e => {
+  if(!$("s-yes").classList.contains("on") || e.target.id === "replay") return;
+  for(let i = 0; i < 8; i++) parts.push({x:e.clientX, y:e.clientY, vx:rnd(-4,4), vy:rnd(-7,-2), g:.15, r:rnd(16,28), e:["💗","💖","✨"][i % 3], life:rnd(60,110)});
+});
+$("replay").onclick = () => location.reload();
+</script>
+</body>
+</html>
